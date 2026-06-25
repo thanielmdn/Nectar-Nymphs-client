@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>GUILD_TERMINAL_V1.0 // PROFILE_HUD</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-on-surface": "#303034",
+                        "on-secondary-fixed": "#002110",
+                        "on-tertiary-fixed": "#171c26",
+                        "secondary-fixed": "#56ffa8",
+                        "surface-dim": "#121316",
+                        "primary": "#fff6df",
+                        "on-error-container": "#ffdad6",
+                        "completion-green": "#00FF9D",
+                        "tertiary-fixed": "#dee2f1",
+                        "error": "#ffb4ab",
+                        "on-secondary-container": "#007243",
+                        "canvas-bg": "#0A0B0E",
+                        "surface-container": "#1f1f23",
+                        "tertiary-fixed-dim": "#c2c6d4",
+                        "on-surface-variant": "#d0c6ab",
+                        "inverse-surface": "#e3e2e6",
+                        "surface-container-low": "#1b1b1f",
+                        "surface-container-high": "#292a2d",
+                        "on-background": "#e3e2e6",
+                        "tertiary-container": "#d5d9e8",
+                        "surface-tint": "#e9c400",
+                        "on-error": "#690005",
+                        "secondary-container": "#16ff9e",
+                        "primary-fixed-dim": "#e9c400",
+                        "outline": "#999077",
+                        "on-secondary-fixed-variant": "#00522f",
+                        "on-primary-container": "#705e00",
+                        "on-secondary": "#00391f",
+                        "secondary-fixed-dim": "#00e38b",
+                        "on-primary-fixed-variant": "#544600",
+                        "border-muted": "#3E4451",
+                        "surface": "#121316",
+                        "terminal-gold": "#FFD700",
+                        "on-tertiary-container": "#5a5f6b",
+                        "error-container": "#93000a",
+                        "surface-variant": "#343538",
+                        "primary-fixed": "#ffe16d",
+                        "background": "#121316",
+                        "primary-container": "#ffd700",
+                        "on-primary": "#3a3000",
+                        "danger-red": "#FF4B4B",
+                        "surface-bright": "#38393c",
+                        "on-tertiary": "#2b303b",
+                        "secondary": "#f5fff4",
+                        "tertiary": "#f4f5ff",
+                        "inverse-primary": "#705d00",
+                        "on-surface": "#e3e2e6",
+                        "outline-variant": "#4d4732",
+                        "on-primary-fixed": "#221b00",
+                        "surface-container-lowest": "#0d0e11",
+                        "on-tertiary-fixed-variant": "#424752",
+                        "surface-container-highest": "#343538"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Space Grotesk"],
+                        "label-md": ["JetBrains Mono"],
+                        "headline-lg": ["Space Grotesk"],
+                        "body-md": ["Inter"],
+                        "label-sm": ["JetBrains Mono"],
+                        "body-lg": ["Inter"],
+                        "display-lg": ["Space Grotesk"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #0A0B0E;
+            color: #e3e2e6;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        .hud-border {
+            border: 1px solid #3E4451;
+            position: relative;
+        }
+        .hud-border::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: -1px;
+            width: 10px;
+            height: 10px;
+            border-top: 2px solid #FFD700;
+            border-left: 2px solid #FFD700;
+        }
+        .hud-border::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            right: -1px;
+            width: 10px;
+            height: 10px;
+            border-bottom: 2px solid #FFD700;
+            border-right: 2px solid #FFD700;
+        }
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(255, 215, 0, 0.1);
+            position: absolute;
+            animation: scan 8s linear infinite;
+            z-index: 10;
+            pointer-events: none;
+        }
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+        .flicker {
+            animation: flicker 0.15s infinite;
+        }
+        @keyframes flicker {
+            0% { opacity: 0.9; }
+            100% { opacity: 1; }
+        }
+        .terminal-glow {
+            text-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-canvas-bg min-h-screen pt-20 pb-24 md:pb-8">
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-6 h-16 bg-canvas-bg border-b border-border-muted shadow-[0_0_8px_rgba(255,215,0,0.3)]">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-terminal-gold" style="font-variation-settings: 'FILL' 1;">terminal</span>
+<h1 class="font-headline-md text-headline-md uppercase tracking-widest text-terminal-gold font-bold">GUILD_TERMINAL_V1.0</h1>
+</div>
+<div class="hidden md:flex items-center gap-8">
+<nav class="flex gap-6">
+<a class="font-label-md text-label-md uppercase text-outline hover:text-terminal-gold transition-colors" href="#">QUESTS</a>
+<a class="font-label-md text-label-md uppercase text-terminal-gold border-b-2 border-terminal-gold" href="#">PROFILE</a>
+<a class="font-label-md text-label-md uppercase text-outline hover:text-terminal-gold transition-colors" href="#">SYSTEM</a>
+</nav>
+<button class="material-symbols-outlined text-terminal-gold active:scale-95 transition-transform">settings</button>
+</div>
+<div class="md:hidden">
+<button class="material-symbols-outlined text-terminal-gold">menu</button>
+</div>
+</header>
+<main class="max-w-7xl mx-auto px-4 md:px-gutter mt-4">
+<div class="scanline"></div>
+<!-- Character Identity Section -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter mb-8">
+<!-- Profile Avatar Panel -->
+<div class="md:col-span-4 lg:col-span-3">
+<div class="hud-border bg-surface-container-lowest p-1 aspect-[1.76/1] md:aspect-square overflow-hidden relative">
+<img alt="Character Profile" class="w-full h-full object-cover grayscale contrast-125 opacity-80 hover:grayscale-0 transition-all duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAT9xy_4dWDAeijLMjT8bAO6L_1lNEwcjAPDT2ACCEFKM7uZH0rLpB18ZrGZQQKtNzUyCDdW1FyBmwXiV0cZN8_iTLy5QVxlkT6zdJ9hRBCt6vbSvS4nQ2CPzdPQumAe4KIau3V6g-1JlS_D19dIv7HkYRDx56C6CR82H9n29IdaxOTIUCkkefCyPdRkpchShFvkbY4f-pO3C4bIehDQVMg1t0sXjk5kkpbDj7n9-vTVsLQM7ZRAsI0ymmrlNihJ6z5R1LvCqu-GWq0"/>
+<div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/80 to-transparent p-4">
+<p class="font-label-sm text-label-sm text-terminal-gold tracking-widest">ID: #8821-X</p>
+</div>
+</div>
+<div class="mt-4 hud-border bg-surface-container-low p-4">
+<div class="flex justify-between items-end mb-1">
+<span class="font-label-sm text-label-sm text-outline uppercase">Level</span>
+<span class="font-headline-md text-headline-md text-terminal-gold terminal-glow">42</span>
+</div>
+<div class="w-full h-3 bg-surface-variant border border-border-muted relative overflow-hidden">
+<div class="h-full bg-terminal-gold flicker" style="width: 74%"></div>
+</div>
+<p class="text-right font-label-sm text-label-sm text-outline mt-1 uppercase">XP: 14,200 / 20,000</p>
+</div>
+</div>
+<!-- Character Stats & Vitals -->
+<div class="md:col-span-8 lg:col-span-9 flex flex-col gap-gutter">
+<div class="hud-border bg-surface-container-lowest p-6">
+<div class="flex flex-col md:flex-row justify-between md:items-center mb-6 gap-4">
+<div>
+<h2 class="font-display-lg text-headline-lg text-terminal-gold uppercase tracking-tighter">Vesper_Voidwalker</h2>
+<p class="font-label-md text-label-md text-completion-green uppercase tracking-widest">Rank: Legendary Navigator</p>
+</div>
+<div class="flex gap-3">
+<div class="px-4 py-2 border border-completion-green bg-completion-green/10 flex items-center gap-2">
+<span class="material-symbols-outlined text-completion-green text-sm" style="font-variation-settings: 'FILL' 1;">shield</span>
+<span class="font-label-sm text-label-sm text-completion-green uppercase">Shield Active</span>
+</div>
+<div class="px-4 py-2 border border-terminal-gold bg-terminal-gold/10 flex items-center gap-2">
+<span class="material-symbols-outlined text-terminal-gold text-sm">bolt</span>
+<span class="font-label-sm text-label-sm text-terminal-gold uppercase">Buffed</span>
+</div>
+</div>
+</div>
+<!-- Vitals Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<!-- HP -->
+<div class="flex flex-col gap-2">
+<div class="flex justify-between font-label-md text-label-md uppercase">
+<span class="text-danger-red flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">favorite</span> HP
+                                </span>
+<span>840 / 1000</span>
+</div>
+<div class="h-4 bg-surface-variant border border-border-muted relative">
+<div class="h-full bg-danger-red flicker" style="width: 84%"></div>
+</div>
+</div>
+<!-- MANA -->
+<div class="flex flex-col gap-2">
+<div class="flex justify-between font-label-md text-label-md uppercase">
+<span class="text-on-secondary-container flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">magic_button</span> Mana
+                                </span>
+<span>420 / 600</span>
+</div>
+<div class="h-4 bg-surface-variant border border-border-muted relative">
+<div class="h-full bg-[#3498db] flicker" style="width: 70%"></div>
+</div>
+</div>
+<!-- STAMINA -->
+<div class="flex flex-col gap-2">
+<div class="flex justify-between font-label-md text-label-md uppercase">
+<span class="text-terminal-gold flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">directions_run</span> Stamina
+                                </span>
+<span>150 / 200</span>
+</div>
+<div class="h-4 bg-surface-variant border border-border-muted relative">
+<div class="h-full bg-terminal-gold flicker" style="width: 75%"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Attributes Bento -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<div class="hud-border bg-surface-container-low p-4 text-center">
+<span class="font-label-sm text-label-sm text-outline uppercase block mb-1">STR</span>
+<span class="font-headline-md text-headline-md text-white">18</span>
+<span class="text-completion-green text-[10px] ml-1">+2</span>
+</div>
+<div class="hud-border bg-surface-container-low p-4 text-center">
+<span class="font-label-sm text-label-sm text-outline uppercase block mb-1">DEX</span>
+<span class="font-headline-md text-headline-md text-white">24</span>
+<span class="text-completion-green text-[10px] ml-1">+5</span>
+</div>
+<div class="hud-border bg-surface-container-low p-4 text-center">
+<span class="font-label-sm text-label-sm text-outline uppercase block mb-1">INT</span>
+<span class="font-headline-md text-headline-md text-white">32</span>
+</div>
+<div class="hud-border bg-surface-container-low p-4 text-center">
+<span class="font-label-sm text-label-sm text-outline uppercase block mb-1">LCK</span>
+<span class="font-headline-md text-headline-md text-white">12</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Recent Logs & Gear Section -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Quest Logs -->
+<div class="lg:col-span-8">
+<div class="hud-border bg-surface-container-lowest overflow-hidden">
+<div class="bg-surface-variant/50 px-6 py-3 border-b border-border-muted flex justify-between items-center">
+<h3 class="font-label-md text-label-md text-terminal-gold uppercase tracking-widest">Recent_Quest_Logs</h3>
+<span class="font-label-sm text-label-sm text-outline">AUTO_REFRESH: ENABLED</span>
+</div>
+<div class="divide-y divide-border-muted">
+<!-- Log Item 1 -->
+<div class="p-4 hover:bg-surface-variant/30 transition-colors flex items-start gap-4">
+<span class="material-symbols-outlined text-completion-green mt-1">check_circle</span>
+<div class="flex-1">
+<div class="flex justify-between items-start mb-1">
+<h4 class="font-headline-md text-body-lg text-white font-medium uppercase">Slay the Abyssal Serpent</h4>
+<span class="font-label-sm text-label-sm text-completion-green">+5,000 XP</span>
+</div>
+<p class="text-outline font-body-md text-body-md">Contract fulfilled in the Sunken Ruins. Core fragment retrieved for the Guild Council.</p>
+<div class="flex gap-4 mt-3">
+<span class="font-label-sm text-label-sm text-outline">TIME: 22:45 UTC</span>
+<span class="font-label-sm text-label-sm text-terminal-gold">REWARD: [GOLD_CHEST]</span>
+</div>
+</div>
+</div>
+<!-- Log Item 2 -->
+<div class="p-4 hover:bg-surface-variant/30 transition-colors flex items-start gap-4">
+<span class="material-symbols-outlined text-completion-green mt-1">check_circle</span>
+<div class="flex-1">
+<div class="flex justify-between items-start mb-1">
+<h4 class="font-headline-md text-body-lg text-white font-medium uppercase">Escort High Priestess Aria</h4>
+<span class="font-label-sm text-label-sm text-completion-green">+2,400 XP</span>
+</div>
+<p class="text-outline font-body-md text-body-md">Safety maintained throughout the Forbidden Marshes. Zero casualties reported.</p>
+<div class="flex gap-4 mt-3">
+<span class="font-label-sm text-label-sm text-outline">TIME: 18:12 UTC</span>
+<span class="font-label-sm text-label-sm text-terminal-gold">REWARD: [GUILD_CREDITS]</span>
+</div>
+</div>
+</div>
+<!-- Log Item 3 -->
+<div class="p-4 hover:bg-surface-variant/30 transition-colors flex items-start gap-4">
+<span class="material-symbols-outlined text-danger-red mt-1">error</span>
+<div class="flex-1">
+<div class="flex justify-between items-start mb-1">
+<h4 class="font-headline-md text-body-lg text-white font-medium uppercase">Infiltrate the Shadow Keep</h4>
+<span class="font-label-sm text-label-sm text-danger-red">FAILED</span>
+</div>
+<p class="text-outline font-body-md text-body-md">Detection levels exceeded. Critical withdrawal required. No penalty applied for survival.</p>
+<div class="flex gap-4 mt-3">
+<span class="font-label-sm text-label-sm text-outline">TIME: 14:05 UTC</span>
+<span class="font-label-sm text-label-sm text-danger-red">RETRY: 24H COOLDOWN</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Equipment/Badges -->
+<div class="lg:col-span-4 flex flex-col gap-gutter">
+<div class="hud-border bg-surface-container-lowest p-6">
+<h3 class="font-label-md text-label-md text-terminal-gold uppercase tracking-widest mb-6">Equipped_Artifacts</h3>
+<div class="grid grid-cols-3 gap-4">
+<div class="aspect-square hud-border bg-surface-container-high flex flex-col items-center justify-center p-2 group hover:bg-terminal-gold/5 transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-terminal-gold mb-1" style="font-variation-settings: 'FILL' 1;">shield_with_heart</span>
+<span class="font-label-sm text-[10px] text-outline group-hover:text-terminal-gold uppercase">Plate</span>
+</div>
+<div class="aspect-square hud-border bg-surface-container-high flex flex-col items-center justify-center p-2 group hover:bg-terminal-gold/5 transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-terminal-gold mb-1">swords</span>
+<span class="font-label-sm text-[10px] text-outline group-hover:text-terminal-gold uppercase">Main</span>
+</div>
+<div class="aspect-square hud-border bg-surface-container-high flex flex-col items-center justify-center p-2 group hover:bg-terminal-gold/5 transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-terminal-gold mb-1">back_hand</span>
+<span class="font-label-sm text-[10px] text-outline group-hover:text-terminal-gold uppercase">Staff</span>
+</div>
+<div class="aspect-square hud-border bg-surface-container-high flex flex-col items-center justify-center p-2 group hover:bg-terminal-gold/5 transition-colors cursor-pointer border-dashed border-border-muted">
+<span class="material-symbols-outlined text-outline/30 mb-1">add</span>
+</div>
+<div class="aspect-square hud-border bg-surface-container-high flex flex-col items-center justify-center p-2 group hover:bg-terminal-gold/5 transition-colors cursor-pointer border-dashed border-border-muted">
+<span class="material-symbols-outlined text-outline/30 mb-1">add</span>
+</div>
+<div class="aspect-square hud-border bg-surface-container-high flex flex-col items-center justify-center p-2 group hover:bg-terminal-gold/5 transition-colors cursor-pointer border-dashed border-border-muted">
+<span class="material-symbols-outlined text-outline/30 mb-1">add</span>
+</div>
+</div>
+</div>
+<div class="hud-border bg-surface-container-lowest p-6">
+<h3 class="font-label-md text-label-md text-terminal-gold uppercase tracking-widest mb-4">Guild_Achievements</h3>
+<div class="flex flex-wrap gap-2">
+<span class="bg-terminal-gold text-on-primary font-label-sm text-[10px] px-2 py-1 uppercase font-bold tracking-tighter">Dragon_Slayer</span>
+<span class="bg-surface-variant text-outline font-label-sm text-[10px] px-2 py-1 uppercase font-bold tracking-tighter">First_Blood</span>
+<span class="bg-surface-variant text-outline font-label-sm text-[10px] px-2 py-1 uppercase font-bold tracking-tighter">Path_Finder</span>
+<span class="bg-surface-variant text-outline font-label-sm text-[10px] px-2 py-1 uppercase font-bold tracking-tighter">Mana_Master</span>
+<span class="bg-completion-green/20 text-completion-green border border-completion-green font-label-sm text-[10px] px-2 py-1 uppercase font-bold tracking-tighter">Shadow_Stalker</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="hidden md:flex fixed bottom-0 w-full justify-between items-center px-6 py-3 bg-canvas-bg border-t border-border-muted z-50">
+<div class="flex items-center gap-4">
+<span class="font-label-sm text-label-sm text-completion-green tracking-tighter uppercase">CONNECTION: STABLE // MANA: HIGH</span>
+</div>
+<div class="flex gap-6">
+<a class="font-label-sm text-label-sm text-outline hover:text-completion-green uppercase" href="#">ARCHIVE_ACCESS</a>
+<a class="font-label-sm text-label-sm text-outline hover:text-completion-green uppercase" href="#">GUILD_LAWS</a>
+</div>
+</footer>
+<!-- Mobile Navigation -->
+<nav class="md:hidden fixed bottom-0 w-full z-50 flex justify-around items-center h-20 bg-surface-container-lowest border-t border-border-muted px-4">
+<a class="flex flex-col items-center justify-center text-outline p-2 hover:text-terminal-gold" href="#">
+<span class="material-symbols-outlined">swords</span>
+<span class="font-label-md text-[10px] uppercase mt-1">QUESTS</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-none border-l-4 border-terminal-gold p-2" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">shield</span>
+<span class="font-label-md text-[10px] uppercase mt-1">PROFILE</span>
+</a>
+<a class="flex flex-col items-center justify-center text-outline p-2 hover:text-terminal-gold" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-md text-[10px] uppercase mt-1">SYSTEM</span>
+</a>
+</nav>
+<script>
+        // Micro-interactions for HUD atmosphere
+        document.querySelectorAll('.hud-border').forEach(panel => {
+            panel.addEventListener('mouseenter', () => {
+                panel.style.boxShadow = '0 0 15px rgba(255, 215, 0, 0.15)';
+                panel.style.borderColor = 'rgba(255, 215, 0, 0.4)';
+            });
+            panel.addEventListener('mouseleave', () => {
+                panel.style.boxShadow = 'none';
+                panel.style.borderColor = '#3E4451';
+            });
+        });
+
+        // Simulating digital flicker or updates
+        setInterval(() => {
+            const flickerElements = document.querySelectorAll('.flicker');
+            flickerElements.forEach(el => {
+                if(Math.random() > 0.98) {
+                    el.style.opacity = '0.5';
+                    setTimeout(() => el.style.opacity = '1', 50);
+                }
+            });
+        }, 100);
+    </script>
+</body>
+</html>
